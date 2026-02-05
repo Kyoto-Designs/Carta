@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bem-vinda de volta, mãe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&family=Lora:ital,wght@0,400;1,400&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cold-bg: #e2e8f0;
+            --warm-bg: #fdfaf6;
+            --text-main: #2d3748;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Lora', serif;
+            color: var(--text-main);
+            background-color: var(--cold-bg);
+            overflow-x: hidden;
+            transition: background-color 10s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Camada de Nuvens */
+        #clouds-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(to bottom, #cbd5e0, #edf2f7);
+            transition: opacity 8s ease;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.4;
+            filter: blur(40px);
+            animation: moveClouds linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { transform: translateX(-200px); }
+            to { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        /* Overlay de início */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 2s ease;
+        }
+
+        /* Transição Suave de Cor */
+        .warm-mode {
+            background-color: var(--warm-bg) !important;
+        }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+        .display { font-family: 'Playfair Display', serif; }
+
+        .section-hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 4s ease-out;
+        }
+
+        .hero-title.show {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        /* Carta */
+        .letter-container {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 100px 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .paragraph {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 2s ease, transform 2s ease;
+            margin-bottom: 2.5rem;
+            line-height: 1.9;
+            font-size: 1.25rem;
+            color: #4a5568;
+        }
+
+        .paragraph.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Elementos Visuais */
+        .route-line {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            margin: 60px 0;
+            position: relative;
+        }
+
+        .route-point {
+            position: absolute;
+            top: -4px;
+            width: 8px;
+            height: 8px;
+            background: #d4af37;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #d4af37;
+            animation: travel 6s infinite linear;
+        }
+
+        @keyframes travel {
+            0% { left: 0%; opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+
+        .stamp {
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            padding: 8px 24px;
+            display: inline-block;
+            border-radius: 4px;
+            color: rgba(184, 134, 11, 0.6);
+            font-size: 0.9rem;
+            transform: rotate(-5deg);
+            margin: 30px 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        /* Overlay Final */
+        #hug-overlay {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 4s ease;
+        }
+
+        .glow-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+        }
+
+        #mute-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 50;
+            opacity: 0.3;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .writing-active::after {
+            content: '|';
+            animation: blink 1s infinite;
+            margin-left: 2px;
+            color: #d4af37;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="start-overlay">
+    <button id="btn-entrar" class="px-10 py-4 border border-stone-200 text-stone-400 rounded-full cursive text-2xl hover:bg-stone-50 transition-all hover:tracking-widest">
+        Sentir o momento
+    </button>
+</div>
+
+<div id="clouds-bg"></div>
+
+<button id="mute-btn">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+</button>
+
+<section class="section-hero">
+    <h1 id="main-title" class="hero-title cursive text-stone-600">Bem-vinda de volta, mãe.</h1>
+</section>
+
+<div class="letter-container">
+    <div class="paragraph" id="p1">Mãe,</div>
+    
+    <div class="paragraph">
+        Bem-vinda. De verdade.
+    </div>
+
+    <div class="paragraph">
+        As palavras vêm com um peso bom no peito, porque não é só um “oi” — é um alívio, uma comemoração, um suspiro que vira sorriso. Você voltou da Alemanha e, com você, voltou o que faltava aqui: o seu cheiro no ar, o jeito de ajeitar tudo sem uma palavra, a presença que faz a casa parar de sentir vazia.
+    </div>
+
+    <div class="text-center">
+        <div class="stamp">Europa &rarr; Lar</div>
+    </div>
+
+    <div class="paragraph">
+        Eu imagino você saindo do aeroporto: a mala rodando, aquele passo misto de cansaço e vontade de abraçar tudo, os olhos procurando-me antes mesmo de tentar entender o que o corpo já sabia. Lembro do som do portão se abrindo, do barulho de gente, e então do som mais claro do mundo — o teu nome vindo atravessando aquele espaço e batendo dentro de mim. Foi como se, num segundo, o tempo tivesse se ajustado novamente. Um “finalmente” silencioso tomou conta do meu corpo.
+    </div>
+
+    <div class="route-line">
+        <div class="route-point"></div>
+    </div>
+
+    <div class="paragraph">
+        Quando você foi, algo em mim ficou em espera. Não era só a falta do seu riso ou das tuas reclamações carinhosas — era a falta daquele porto seguro que só você sabe ser. Nesses dias, eu fui guardando memórias pequenas: o seu jeito de pôr café na garrafa térmica, a voz chamando no corredor, a forma como resolvia o que parecia impossível só com um abraço. Cada lembrança foi um fio que mantinha a casa ligada até que você voltasse e costurasse tudo de novo.
+    </div>
+
+    <div class="paragraph font-bold text-2xl display text-stone-800">
+        E aí você chegou.
+    </div>
+
+    <div class="paragraph">
+        E aconteceu o maior milagre das coisas simples: o mundo ficou mais tranquilo. O ar ficou mais leve. O silêncio que antes pesava transformou-se em companhia. Ver você atravessando a porta foi ver as peças do quebra-cabeça se encaixando. Foi entender que distância não apagou amor, apenas ensinou a reconhecer o quanto ele era grande.
+    </div>
+
+    <div class="paragraph italic">
+        Sei que a viagem teve dias difíceis. Sei que lá fora você lidou com saudades, com escolhas, com conquistas e com medos que ninguém aqui viu. E orgulho é pouco perto do que sinto por você — por ter ido, por ter vivido isso, por ter voltado inteira e, ao mesmo tempo, com novas coisas dentro de você que agora fazem parte de nós. Sua coragem virou nossa coragem; sua história virou parte da nossa casa.
+    </div>
+
+    <div class="paragraph">
+        Quero que saiba que o seu retorno não é apenas um acontecimento — é um reencontro com memórias que precisavam de você para fazer sentido de novo. As roupas no cabide, os sapatos na entrada, a luz da sala — tudo parecia esperar seu sinal pra respirar direito. E quando você sorriu ao reconhecer o lugar, eu percebi que o lar não é só paredes: é presença, é cheiro, é toque. É você.
+    </div>
+
+    <div class="paragraph text-center cursive text-4xl text-amber-700 py-10">
+        Acolho você com um abraço.
+    </div>
+
+    <div class="paragraph">
+        Acolho você com um abraço que tenta dizer o que nenhuma frase consegue: obrigado por ter voltado, obrigado por ser você, obrigado por ser meu ponto de paz. Quero que sinta no abraço cada dia que passou — não como cobrança, mas como lembrança de que tudo o que passou só trouxe mais motivos pra te ter aqui agora.
+    </div>
+
+    <div class="paragraph">
+        Vou te olhar com atenção, sem pressa, querendo guardar esses detalhes: o brilho nos seus olhos, as marcas de cansaço que viram história, o jeito que seu rosto relaxa quando percebe que está em casa.
+    </div>
+
+    <div class="paragraph">
+        Prometo cuidar de você como você sempre cuidou de mim. Prometo fazer do nosso tempo juntos pequenas celebrações: café na mesa, conversa sem pressa, filmes que a gente inventa legenda juntos, caminhadas que parecem reinventar a cidade. Prometo perguntar sobre a Alemanha de verdade — as coisas que te fizeram rir, o que te cansou, o que te surpreendeu — e ouvir com ardor. Porque agora que você voltou, quero aprender tudo novamente sobre quem você é, com os pedaços novos que a viagem te deu.
+    </div>
+
+    <div class="paragraph">
+        E se às vezes as palavras saírem interrompidas, se eu ficar tímido no meio do abraço, entende: é a emoção tentando achar forma. Não precisa responder com discursos. Só fica. Só fica perto. Só deixa que eu faça do teu retorno uma festa silenciosa que a gente celebra em cada detalhe do cotidiano.
+    </div>
+
+    <div class="paragraph">
+        Que essa casa te receba com calor, com paciência, com perdão por qualquer dia em que eu não entendi direito. Que ela te mostre que aqui sempre haverá lugar pra você — pro teu riso alto, pro teu silêncio quando precisar, pra tua coragem e pra tua fragilidade. Que a gente possa, aos poucos, transformar o que foi dificuldade em história bonita pra contar, em lembrança que fortalece.
+    </div>
+
+    <div class="paragraph text-lg font-semibold text-stone-800">
+        Obrigadão por ter voltado. Obrigado por ter cruzado o mundo e me escolhido de novo pra estar aqui. Obrigado por me ensinar — com o exemplo, com o jeito — que voltar também é coragem, que recomeçar é bonito, que amar é presença. Hoje o meu maior presente é poder te dizer isso olhando nos teus olhos.
+    </div>
+
+    <div class="paragraph text-2xl cursive mt-12">
+        Bem-vinda de volta pra casa, mãe. Bem-vinda de volta pra mim. Fica aqui, fica com calma, fica rindo, fica chorando se precisar. Eu tô aqui — e agora mais do que nunca, a gente tem todo o tempo do mundo pra transformar cada momento em carinho.
+    </div>
+
+    <div class="mt-32 text-center">
+        <div id="signature" class="cursive text-3xl text-stone-700 opacity-0 min-h-[100px]">
+            <!-- Escrito via JS -->
+        </div>
+    </div>
+
+    <div class="flex justify-center mt-32 mb-64">
+        <button id="hug-btn" class="px-12 py-5 rounded-full border border-stone-200 text-stone-400 hover:text-amber-700 hover:border-amber-200 hover:bg-white transition-all uppercase tracking-[0.2em] text-[10px]">
+            Entregar o abraço
+        </button>
+    </div>
+</div>
+
+<div id="hug-overlay">
+    <div class="relative w-full h-full flex items-center justify-center">
+        <div id="light-1" class="glow-circle bg-amber-100"></div>
+        <div id="light-2" class="glow-circle bg-rose-50"></div>
+        <div id="light-3" class="glow-circle bg-blue-50"></div>
+        <div class="z-10 text-center animate-pulse">
+            <p class="cursive text-4xl text-stone-400">Aqui é o seu lugar.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let isPlaying = false;
+
+    // Gerador de Nuvens aprimorado
+    const cloudsBg = document.getElementById('clouds-bg');
+    for(let i=0; i<12; i++) {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.width = Math.random() * 400 + 200 + 'px';
+        cloud.style.height = '120px';
+        cloud.style.top = Math.random() * 90 + 'vh';
+        cloud.style.left = '-450px';
+        cloud.style.animationDuration = Math.random() * 40 + 40 + 's';
+        cloud.style.animationDelay = Math.random() * 30 + 's';
+        cloudsBg.appendChild(cloud);
+    }
+
+    // Audio - Melodia Ambiente Suave
+    function playMelody() {
+        if (!isPlaying) return;
+        const now = audioCtx.currentTime;
+        const notes = [261.63, 329.63, 392.00, 440.00, 349.23, 392.00, 329.63, 293.66]; 
+        notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + (i * 5));
+            gain.gain.setValueAtTime(0, now + (i * 5));
+            gain.gain.linearRampToValueAtTime(0.02, now + (i * 5) + 2);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + (i * 5) + 5);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + (i * 5));
+            osc.stop(now + (i * 5) + 6);
+        });
+        setTimeout(playMelody, notes.length * 5000);
+    }
+
+    // Som de escrita delicado
+    function playWritingSound() {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'brownian'; // Simulado via ruído
+        const noise = audioCtx.createBufferSource();
+        const bufferSize = audioCtx.sampleRate * 0.02;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        noise.buffer = buffer;
+        gain.gain.setValueAtTime(0.003, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.02);
+        noise.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+    }
+
+    async function writeText(element, text) {
+        element.style.opacity = "1";
+        element.classList.add('writing-active');
+        element.innerHTML = "";
+        const lines = text.split('\n');
+        
+        for (let line of lines) {
+            const div = document.createElement('div');
+            element.appendChild(div);
+            for (let char of line) {
+                const span = document.createElement('span');
+                span.textContent = char;
+                div.appendChild(span);
+                if (char !== " ") playWritingSound();
+                await new Promise(r => setTimeout(r, 70));
+            }
+            if (line !== lines[lines.length - 1]) {
+                div.appendChild(document.createElement('br'));
+            }
+        }
+        element.classList.remove('writing-active');
+    }
+
+    // Iniciar Experiência
+    const startBtn = document.getElementById('btn-entrar');
+    startBtn.onclick = () => {
+        isPlaying = true;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playMelody();
+        
+        document.getElementById('start-overlay').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('main-title').classList.add('show');
+        }, 2000);
+    };
+
+    // Observer para Rolagem e Transição Gradual
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                
+                // Mudar para fundo quente de forma fluida
+                if (entry.target.id === 'p1') {
+                    document.body.classList.add('warm-mode');
+                    cloudsBg.style.opacity = '0.15';
+                }
+
+                if (entry.target.id === 'signature' && entry.target.innerHTML.trim() === "") {
+                    writeText(entry.target, "Com todo o amor que cabe no peito,\nseu filho 💙");
+                }
+            }
+        });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.paragraph, #signature').forEach(p => observer.observe(p));
+
+    // Botão Abraço
+    const hugBtn = document.getElementById('hug-btn');
+    const hugOverlay = document.getElementById('hug-overlay');
+    
+    hugBtn.onclick = () => {
+        hugOverlay.style.display = 'flex';
+        setTimeout(() => {
+            hugOverlay.style.opacity = '1';
+            
+            // Frequência de ressonância do coração (aproximada e calma)
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(130.81, audioCtx.currentTime); // C3
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 3);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+
+            // Animação de luzes orbitais
+            document.querySelectorAll('.glow-circle').forEach((el, idx) => {
+                el.animate([
+                    { transform: `scale(1) translate(0, 0)`, opacity: 0.2 },
+                    { transform: `scale(1.5) translate(${idx % 2 === 0 ? 50 : -50}px, -30px)`, opacity: 0.6 },
+                    { transform: `scale(1) translate(0, 0)`, opacity: 0.2 }
+                ], { 
+                    duration: 8000 + (idx * 1000), 
+                    iterations: Infinity,
+                    easing: 'ease-in-out'
+                });
+            });
+        }, 100);
+    };
+
+</script>
+
+</body>
+</html>
+
